@@ -272,8 +272,7 @@ un design chacune n'a aucune valeur. Il faut d'abord connaître la dispersion à
 l'intérieur d'une configuration.
 
 1. **Dispersion** — 20 designs sur la configuration actuelle, inchangée
-   (`n_batches=20 diffusion_batch_size=4`, ~10 min GPU). Donne moyenne et
-   écart-type.
+   (`n_batches=20 diffusion_batch_size=1`, ~10 min GPU). Donne moyenne et écart-type.
 2. **Longueur** — 20 designs avec `length: "60-80"`. La longueur est le levier
    soupçonné contre la sur-fermeture (et non `select_partially_buried`, qui
    demanderait plus d'enfouissement).
@@ -302,3 +301,25 @@ l'intérieur d'une configuration.
 | `B` dans PyMOL | `'B' is a reserved keyword, appending underscore` | nommer la sélection autrement |
 | HETATM exclus du SASA | Adda ressort à 0 Å² | `flag ignore, all, clear` |
 | Commandes enchaînées trop vite | `ls` s'exécute avant la fin du run | attendre l'invite `root@...:~#` |
+
+
+
+
+## Tests complémentaires et warnings — 2026-12-01
+
+Le premier test de la configuration D2 (poche distale, 70–100 AA) a été réalisé avec succès sur un GPU NVIDIA A100-SXM4-80GB.
+
+- `n_batches=1`
+- `diffusion_batch_size=1`
+- Temps d'inférence : 33.58 s
+- Ligand : UNL, conformère 1FJM.
+
+### Warnings observés
+
+- **Formal charges / missing charge field** : la correction automatique des charges formelles n'est pas garantie. L'impact potentiel sur la représentation des carboxylates de MC-LR et les interactions polaires ciblées doit être évalué comme notre binding se base sur les intéractions hydrophobes.
+- **Missing motif annotations / extra_fields** : certaines annotations sont absentes ou ignorées pendant le traitement. Leur impact éventuel sur le conditionnement reste à vérifier.
+- **Missing b_factor / occupancy** : absence de métadonnées cristallographiques dans le fichier ligand préparé.
+
+Ces avertissements n'empêchent pas la génération des structures. Cependant, le succès de l'inférence ne garantit pas la validité chimique du ligand ni le respect des contraintes de design.
+
+Les tests préliminaires sont réalisés sans modification du CIF afin de conserver une base commune avec les expériences précédentes.
