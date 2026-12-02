@@ -43,6 +43,7 @@ curl -LO "https://dl.k8s.io/release/v1.30.11/bin/darwin/arm64/kubectl"
 
 # Install
 chmod +x ./kubectl
+sudo mkdir -p /usr/local/bin
 sudo mv ./kubectl /usr/local/bin/kubectl
 sudo chown root: /usr/local/bin/kubectl
 ``` 
@@ -54,6 +55,7 @@ See https://kubernetes.io/docs/tasks/tools/install-kubectl/ for other platforms.
 Download the kube config file to `~/.kube/config`:
 
 ```bash
+mkdir -p ~/.kube
 curl https://wiki.rcp.epfl.ch/public/files/kube-config.yaml -o ~/.kube/config && chmod 600 ~/.kube/config
 ```
 
@@ -103,6 +105,8 @@ kubectl get nodes
 You should see the RCP cluster nodes listed.
 
 ## Launching jobs
+The tutorial here follows the process for BindCraft. If you want to run other tools, you can find the dedicated tutorials in this repo.
+
 ### Interactive
 
 Jobs can be started interactively with the following command:
@@ -113,6 +117,10 @@ runai submit --name JOB_NAME \
   --existing-pvc claimname=make-dlai-shared-ro,path=/shared \
   --interactive --attach
 ```
+
+> [!NOTE]
+> You can find the exact pvc name for you group by using `kubectl get pvc -n runai-make-dlai-{GASPARD_USERNAME}`
+
 An interactive job is stopped when you close the terminal and after your project's interactive time limit (12h). For long runs use the background command below.
 
 Once inside the container you can activate the conda environment and start a bindcraft job:
@@ -131,7 +139,7 @@ If you want jobs to run in the background you can run with:
 ```bash
 runai submit --name JOB_NAME -i registry.rcp.epfl.ch/dlai-bindcraft/bindcraft:latest \
   -g 1 --existing-pvc claimname=make-dlai-scratch-g{GROUP_NUMBER},path=/scratch \
-  --existing-pvc claimname=make-dlai-shared-ro,path=/shared \
+  --existing-pvc claimname=make-dlai-shared-ro,path=/shared --command -- \
   pixi run python ./bindcraft.py \
     --settings '/scratch/path/to/target.json' \
     --filters './settings_filters/default_filters.json' \
@@ -205,7 +213,9 @@ Save it to the suggested SSH config file.
 Open a new VS Code window and click Connect to....
 Choose Connect to Host... and select jumphost.rcp.epfl.ch from the list. Do not choose + Add New SSH Host... again.
 Enter your GASPAR password when asked.
-Choose Open Folder to browse your files on the cluster. You can drag and drop files in and out of the file panel. It is easy to visualise your .pdb files using ProteinViewer extension.
+Choose Open Folder to browse your files on the cluster. 
+Go to the `/mnt/make-dlai/rcp-caas-make-dlai-{GROUP_NUMBER}/scratch-{GROUP_NUMBER}/` path.
+You can drag and drop files in and out of the file panel. It is easy to visualise your .pdb files using ProteinViewer extension.
 
 ### Copy files without VS Code (optional)
 
@@ -214,13 +224,13 @@ Run these from your own computer, not from inside the jumphost.
 Upload a file:
 
 ```bash
-scp my_file.pdb {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/home/<gaspar-username>/
+scp my_file.pdb {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/mnt/make-dlai/rcp-caas-make-dlai-{GROUP_NUMBER}/scratch-{GROUP_NUMBER}/<gaspar-username>/
 ```
 
 Download a file:
 
 ```bash
-scp {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/home/<gaspar-username>/results.csv .
+scp {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/mnt/make-dlai/rcp-caas-make-dlai-{GROUP_NUMBER}/scratch-{GROUP_NUMBER}/<gaspar-username>/results.csv .
 ```
 
 The . at the end means "into the current folder on my computer".
