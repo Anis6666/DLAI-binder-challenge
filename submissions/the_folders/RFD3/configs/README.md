@@ -31,9 +31,19 @@ construction.
 
 ```bash
 python3 build_configs.py                 # régénère tout
-python3 build_configs.py --user chebil   # chemin /scratch/chebil
 python3 build_configs.py --check         # valide sans rien réécrire
+python3 build_configs.py --cif <chemin>  # pointer ailleurs que le CIF partagé
 ```
+
+### Le CIF est partagé, il n'y a pas de chemin par personne
+
+Les configs pointent toutes vers `/scratch/shared_mclr/mclr_unl.cif`, un seul
+fichier sur le volume de groupe g13, que tout le monde monte au même endroit.
+Depuis le jumphost c'est `.../scratch-g13/shared_mclr/mclr_unl.cif`.
+
+C'est voulu : tant que chacun avait sa copie sous son propre GASPAR, le chemin
+commité cassait les lancements des autres — les six configs ont passé une
+semaine à pointer vers un dossier que leur auteur était seul à posséder.
 
 **Modifier un JSON à la main est à éviter** : la prochaine exécution du script
 écrase la modification. Les cartes se changent dans `CARTES`, en haut du script.

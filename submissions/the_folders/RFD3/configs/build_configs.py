@@ -15,8 +15,17 @@ declare expose. La somme des trois classes vaut toujours 71, par construction.
 Usage
 -----
     python3 build_configs.py                 # ecrit A..F + baseline_3maps.json
-    python3 build_configs.py --user chebil   # meme chose, chemin /scratch/chebil
     python3 build_configs.py --check         # valide sans rien reecrire
+    python3 build_configs.py --cif <chemin>  # pointer ailleurs que le CIF partage
+
+Le CIF
+------
+Un seul fichier pour toute l'equipe, sur le volume de groupe g13 :
+    /scratch/shared_mclr/mclr_unl.cif          depuis le conteneur
+    .../scratch-g13/shared_mclr/mclr_unl.cif   depuis le jumphost
+Il n'y a donc pas de chemin par personne a regenerer, et plus de risque qu'un
+chemin commite casse les lancements de quelqu'un d'autre. Produit par gen_cif.py
+le 07.12.2026 : 71 atomes, 72 liaisons, un seul bloc chem_comp_bond.
 """
 import argparse, json, pathlib, sys
 
@@ -62,6 +71,8 @@ CARTES = {
     },
 }
 
+CIF_PARTAGE = "/scratch/shared_mclr/mclr_unl.cif"
+
 LONGUEURS = {"baseline": "70-100", "shorter": "60-80"}
 LETTRES = {("d1","baseline"):"A", ("d1","shorter"):"B",
            ("d2","baseline"):"C", ("d2","shorter"):"D",
@@ -103,10 +114,10 @@ def check(spec, nom):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--user", default="aaakrout", help="GASPAR du scratch")
+    ap.add_argument("--cif", default=CIF_PARTAGE, help="chemin du CIF (defaut : le CIF partage)")
     ap.add_argument("--check", action="store_true", help="valider sans ecrire")
     a = ap.parse_args()
-    cif = "/scratch/%s/mclr/mclr_unl.cif" % a.user
+    cif = a.cif
     here = pathlib.Path(__file__).parent
     ok = True
     for (carte, variante), lettre in sorted(LETTRES.items(), key=lambda x: x[1]):

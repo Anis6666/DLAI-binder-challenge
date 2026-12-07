@@ -1,6 +1,6 @@
 {
   "mclr_d1_baseline": {
-    "input": "/scratch/aaakrout/mclr/mclr_unl.cif",
+    "input": "/scratch/shared_mclr/mclr_unl.cif",
     "ligand": "UNL",
     "length": "70-100",
     "select_buried": {
