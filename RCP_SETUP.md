@@ -11,7 +11,13 @@ The RCP Wiki gives you a [Quick start guide](https://wiki.rcp.epfl.ch/home/CaaS/
 > Using the cluster creates costs. Please be mindful of the resources you use. **Do not forget to stop your jobs when not used!**
 
 > [!IMPORTANT]
+> Access to the DLAI MAKE infrastructure is managed by Tuna Karasu. Each project has a group number (for example `rcp-caas-make-dlai-gNN`). Make sure you have been added to the appropriate group before accessing its resources.
+
+> [!IMPORTANT]
 > The guide code here is for use in Linux. If you are using Windows, change the \ to `, or just write in a single line.
+
+> [!NOTE]
+> Everytime you use the runai CLI, it usually produces and error saying that it is deprecated. You can safely ignore this.
 
 Content overview:
 - [Setup Guide](#setup-guide)
@@ -37,6 +43,7 @@ curl -LO "https://dl.k8s.io/release/v1.30.11/bin/darwin/arm64/kubectl"
 
 # Install
 chmod +x ./kubectl
+sudo mkdir -p /usr/local/bin
 sudo mv ./kubectl /usr/local/bin/kubectl
 sudo chown root: /usr/local/bin/kubectl
 ``` 
@@ -48,6 +55,7 @@ See https://kubernetes.io/docs/tasks/tools/install-kubectl/ for other platforms.
 Download the kube config file to `~/.kube/config`:
 
 ```bash
+mkdir -p ~/.kube
 curl https://wiki.rcp.epfl.ch/public/files/kube-config.yaml -o ~/.kube/config && chmod 600 ~/.kube/config
 ```
 
@@ -76,6 +84,8 @@ sudo chown root: /usr/local/bin/runai
 runai login
 ```
 
+The CLI prints a link. Open it in your browser, select CONTINUE WITH SSO, then copy the verification code shown on the page and paste it back into the terminal at `Enter verification code:`. You should see `Logged in successfully`.
+
 #### Verify access
 
 ```bash
@@ -95,6 +105,7 @@ kubectl get nodes
 You should see the RCP cluster nodes listed.
 
 ## Launching jobs
+The tutorial here follows the process for BindCraft. If you want to run other tools, you can find the dedicated tutorials in this repo.
 
 ### Interactive
 
@@ -102,17 +113,20 @@ Jobs can be started interactively with the following command:
 ```bash
 runai submit --name JOB_NAME \
   -i registry.rcp.epfl.ch/dlai-bindcraft/bindcraft:latest \
-  -g 1 --existing-pvc claimname=make-dlai-scratch,path=/scratch \
+  -g 1 --existing-pvc claimname=make-dlai-scratch-g{GROUP_NUMBER},path=/scratch \
+  --existing-pvc claimname=make-dlai-shared-ro,path=/shared \
   --interactive --attach
 ```
 
+> [!NOTE]
+> You can find the exact pvc name for you group by using `kubectl get pvc -n runai-make-dlai-{GASPARD_USERNAME}`
+
+An interactive job is stopped when you close the terminal and after your project's interactive time limit (12h). For long runs use the background command below.
+
 Once inside the container you can activate the conda environment and start a bindcraft job:
 ```bash
-conda activate BindCraft
-rm -rf params
-ln -s /scratch/data/params/ .
-python -u ./bindcraft.py \
-  --settings '/scratch/{YOUR_GASPARD}/path/to/target.json' \
+pixi run python ./bindcraft.py \
+  --settings '/scratch/path/to/target.json' \
   --filters './settings_filters/default_filters.json' \
   --advanced './settings_advanced/default_4stage_multimer.json'
 ```
@@ -124,16 +138,17 @@ Make sure to replace the settings path with the path to your `target.json` file.
 If you want jobs to run in the background you can run with:
 ```bash
 runai submit --name JOB_NAME -i registry.rcp.epfl.ch/dlai-bindcraft/bindcraft:latest \
-  -g 1 --existing-pvc claimname=make-dlai-scratch,path=/scratch -- \
-  conda activate BindCraft && \
-  ln -s /scratch/data/params/ . && \
-  python -u ./bindcraft.py \
-    --settings '/scratch/{YOUR_GASPARD}/path/to/target.json' \
+  -g 1 --existing-pvc claimname=make-dlai-scratch-g{GROUP_NUMBER},path=/scratch \
+  --existing-pvc claimname=make-dlai-shared-ro,path=/shared --command -- \
+  pixi run python ./bindcraft.py \
+    --settings '/scratch/path/to/target.json' \
     --filters './settings_filters/default_filters.json' \
     --advanced './settings_advanced/default_4stage_multimer.json'
 ```
 
-Make sure to replace the settings path with the path to your `target.json` file. 
+Make sure to replace the settings path with the path to your `target.json` file.
+
+Follow the progress with `runai logs -f JOB_NAME`.
 
 ### Using jumphost
 
@@ -159,7 +174,21 @@ This is your personal folder. To list what is in it:
 ls -la
 ```
 
-More information will follow regarding the folder architecture, especially for Binder Challengers!
+### Folder architecture
+
+Where you store your files matters, because a job can only see the storage that is mounted into it.
+
+| Location | How you reach it | Use it for |
+|----------|----------------|-------------|
+| Home | `/home/{YOUR_GASPARD}` on the jumphost | Personal scripts, notes and small files. Jobs in this guide do not see it. |
+| Scratch | `/scratch` inside a job | Everything a job reads or writes: target files, settings and results. |
+
+Recommended layout:
+
+- Keep each run input in its own folder: `/scratch/{YOUR_GASPARD}/<project_name>/`. Put the `target.json`, the target PDB and any other input there.
+- If you work as part of a project group (`groupNN`), you can use your group's folder for files the whole group needs, such as targets and shared results.
+- BindCraft writes everything it generates into the folder given by `design_path` specified in the `target.json`. DON'T LOSE YOUR RESULTS!
+- Keep inputs and results apart.
 
 ### Using jumphost with VS Code
 
@@ -184,7 +213,9 @@ Save it to the suggested SSH config file.
 Open a new VS Code window and click Connect to....
 Choose Connect to Host... and select jumphost.rcp.epfl.ch from the list. Do not choose + Add New SSH Host... again.
 Enter your GASPAR password when asked.
-Choose Open Folder to browse your files on the cluster. You can drag and drop files in and out of the file panel. It is easy to visualise your .pdb files using ProteinViewer extension.
+Choose Open Folder to browse your files on the cluster. 
+Go to the `/mnt/make-dlai/rcp-caas-make-dlai-{GROUP_NUMBER}/scratch-{GROUP_NUMBER}/` path.
+You can drag and drop files in and out of the file panel. It is easy to visualise your .pdb files using ProteinViewer extension.
 
 ### Copy files without VS Code (optional)
 
@@ -193,13 +224,13 @@ Run these from your own computer, not from inside the jumphost.
 Upload a file:
 
 ```bash
-scp my_file.pdb {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/home/<gaspar-username>/
+scp my_file.pdb {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/mnt/make-dlai/rcp-caas-make-dlai-{GROUP_NUMBER}/scratch-{GROUP_NUMBER}/<gaspar-username>/
 ```
 
 Download a file:
 
 ```bash
-scp {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/home/<gaspar-username>/results.csv .
+scp {YOUR_GASPARD}@jumphost.rcp.epfl.ch:/mnt/make-dlai/rcp-caas-make-dlai-{GROUP_NUMBER}/scratch-{GROUP_NUMBER}/<gaspar-username>/results.csv .
 ```
 
 The . at the end means "into the current folder on my computer".
