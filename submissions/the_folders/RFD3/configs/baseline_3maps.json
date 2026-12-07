@@ -1,0 +1,50 @@
+{
+  "mclr_d1_baseline": {
+    "input": "/scratch/aaakrout/mclr/mclr_unl.cif",
+    "ligand": "UNL",
+    "length": "70-100",
+    "select_buried": {
+      "A1": "C21,C22,C23,C24,C25,C26,C27,C28,C29,C30,C31,O7,C32,C33,C34,C35,C36,C37,C38,C39,C40,C42,O9,O12"
+    },
+    "select_exposed": {
+      "A1": "C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C16,C17,C18,C19,C20,C41,C43,C44,C45,C46,C47,C48,C49,N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,O1,O2,O3,O4,O5,O6,O8,O10,O11"
+    },
+    "select_hbond_acceptor": {
+      "A1": "O9,O12,O7"
+    }
+  },
+  "mclr_d2_baseline": {
+    "input": "/scratch/aaakrout/mclr/mclr_unl.cif",
+    "ligand": "UNL",
+    "length": "70-100",
+    "select_buried": {
+      "A1": "C21,C22,C23,C24,C25,C26,C27,C28,C29,C30,C31,O7"
+    },
+    "select_partially_buried": {
+      "A1": "C32,C33,C34,C35,C36"
+    },
+    "select_exposed": {
+      "A1": "C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,C16,C17,C18,C19,C20,C37,C38,C39,C40,C41,C42,C43,C44,C45,C46,C47,C48,C49,N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,O1,O2,O3,O4,O5,O6,O8,O9,O10,O11,O12"
+    },
+    "select_hbond_acceptor": {
+      "A1": "O7"
+    }
+  },
+  "mclr_d3_baseline": {
+    "input": "/scratch/aaakrout/mclr/mclr_unl.cif",
+    "ligand": "UNL",
+    "length": "70-100",
+    "select_buried": {
+      "A1": "C37,C38,C39,C40,C32,C33,C34,C35,C36"
+    },
+    "select_partially_buried": {
+      "A1": "C21,C22,C23,C24,C25,C26,C27,C28,C29,C30,C31,O7,C42,O9,O12,C10,O3,O4"
+    },
+    "select_exposed": {
+      "A1": "C1,C2,C3,C4,C5,C6,C7,C8,C9,C11,C12,C13,C14,C15,C16,C17,C18,C19,C20,C41,C43,C44,C45,C46,C47,C48,C49,N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,O1,O2,O5,O6,O8,O10,O11"
+    },
+    "select_hbond_acceptor": {
+      "A1": "O9,O12,O3,O4"
+    }
+  }
+}
