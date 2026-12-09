@@ -1,0 +1,62 @@
+{
+    "diffused_index_map": {},
+    "metrics": {
+        "max_ca_deviation": 0.04637742042541504,
+        "n_chainbreaks": 0,
+        "n_clashing.interresidue_clashes_w_sidechain": 0,
+        "n_clashing.interresidue_clashes_w_backbone": 0,
+        "n_clashing.ligand_clashes": 0,
+        "n_clashing.ligand_min_distance": 1.5522692203521729,
+        "non_loop_fraction": 0.8191489361702128,
+        "loop_fraction": 0.18085106382978725,
+        "helix_fraction": 0.8191489361702128,
+        "sheet_fraction": 0.0,
+        "num_ss_elements": 5,
+        "radius_of_gyration": 12.647556003524551,
+        "alanine_content": 0.39361702127659576,
+        "glycine_content": 0.06382978723404255,
+        "num_residues": 94,
+        "diffused_com": [
+            5.432036876678467,
+            0.6250999569892883,
+            1.4163494110107422
+        ],
+        "fixed_com": [
+            0.0005226672510616481,
+            0.0013371857348829508,
+            0.00031549157574772835
+        ]
+    },
+    "specification": {
+        "input": "/scratch/shared_mclr/mclr_unl.cif",
+        "length": "70-100",
+        "ligand": "UNL",
+        "extra": {
+            "example": "mclr_d3_baseline",
+            "task_name": "baseline_3maps_mclr_d3_baseline",
+            "sampled_contig": "94",
+            "num_tokens_in": 95,
+            "num_residues_in": 95,
+            "num_chains": 1,
+            "num_atoms": 541,
+            "num_residues": 96,
+            "example_id": "baseline_3maps_mclr_d3_baseline_13"
+        },
+        "select_fixed_atoms": true,
+        "select_unfixed_sequence": false,
+        "select_buried": {
+            "A1": "C37,C38,C39,C40,C32,C33,C34,C35,C36"
+        },
+        "select_partially_buried": {
+            "A1": "C21,C22,C23,C24,C25,C26,C27,C28,C29,C30,C31,O7,C42,O9,O12,C10,O3,O4"
+        },
+        "select_exposed": {
+            "A1": "C1,C2,C3,C4,C5,C6,C7,C8,C9,C11,C12,C13,C14,C15,C16,C17,C18,C19,C20,C41,C43,C44,C45,C46,C47,C48,C49,N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,O1,O2,O5,O6,O8,O10,O11"
+        },
+        "select_hbond_acceptor": {
+            "A1": "O9,O12,O3,O4"
+        }
+    },
+    "ckpt_path": "/shared/weights/rfd3-weights/rfd3_latest.ckpt",
+    "seed": null
+}
